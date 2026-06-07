@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProgBank Mega Update</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --gold: #eab308;
+            --green: #10b981;
+            --purple: #a855f7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+        }
+
+        h2 { margin-bottom: 15px; font-size: 24px; }
+        h3 { margin: 10px 0; font-size: 18px; text-align: left; color: var(--accent); }
+
+        .hidden { display: none !important; }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            background: #0f172a;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent); }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background: var(--accent-hover); }
+
+        /* Навигация по разделам */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            background: #0f172a;
+            padding: 5px;
+            border-radius: 10px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 8px 5px;
+            font-size: 12px;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 6px;
+            margin: 0;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Банк */
+        .balance-card {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        .balance-label { font-size: 12px; color: #bfdbfe; text-transform: uppercase; }
+        .balance-amount { font-size: 32px; font-weight: bold; color: #ffffff; }
+
+        .role-badge { display: inline-block; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+        .role-admin { background: #ef4444; color: white; }
+        .role-user { background: #10b981; color: white; }
+
+        /* Раздел Кликера */
+        .click-btn {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            font-size: 22px;
+            padding: 35px 20px;
+            margin: 20px 0;
+            border-radius: 50%;
+            width: 180px;
+            height: 180px;
+            display: inline-block;
+            box-shadow: 0 6px 20px rgba(234, 179, 8, 0.4);
+        }
+        .click-btn:hover { background: #ca8a04; }
+        .click-btn:active { transform: scale(0.95); }
+        .progress-box { background: #0f172a; padding: 15px; border-radius: 10px; margin-top: 10px; }
+
+        /* Раздел Магазина */
+
+.shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .shop-item {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .item-title { font-size: 14px; font-weight: bold; margin-bottom: 5px; }
+        .item-price { color: var(--gold); font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+        .buy-btn { padding: 6px; font-size: 12px; background: var(--green); }
+        .buy-btn:hover { background: #059669; }
+
+        /* Админка */
+        .admin-panel {
+            margin-top: 25px;
+            padding: 15px;
+            border: 2px dashed #ef4444;
+            border-radius: 12px;
+            text-align: left;
+            background: #1e1e2e;
+        }
+        .admin-panel h3 { color: #f87171; margin-bottom: 10px; }
+        .sync-block { display: flex; gap: 10px; margin-top: 15px; }
+        .admin-btn { font-size: 14px; padding: 10px; }
+
+        .logout-btn { background: #475569; margin-top: 20px; }
+        .logout-btn:hover { background: #334155; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Экран входа -->
+        <div id="auth-screen">
+            <h2>ProgBank & Game</h2>
+            <p style="color: var(--text-muted); margin-bottom: 15px; font-size: 14px;">Введите ник для входа</p>
+            <input type="text" id="username-input" placeholder="Никнейм..." autocomplete="off">
+            <button onclick="login()">Войти</button>
+        </div>
+
+        <!-- Экран Главного меню -->
+        <div id="bank-screen" class="hidden">
+            <div style="text-align: left; margin-bottom: 15px; font-size: 16px; display: flex; justify-content: space-between; align-items: center;">
+                <div>Игрок: <span id="user-display-name" style="font-weight:bold;"></span></div>
+                <div id="role-container"></div>
+            </div>
+
+            <!-- Вкладки (Переключатели разделов) -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('bank-tab', this)">🏦  Банк</button>
+                <button class="tab-btn" onclick="switchTab('clicker-tab', this)">🎮 Кликер</button>
+                <button class="tab-btn" onclick="switchTab('shop-tab', this)">🛍️  Магазин</button>
+                <button class="tab-btn" onclick="switchTab('promo-tab', this)">🎟️  Промо</button>
+            </div>
+
+            <!-- ВКЛАДКА: БАНК -->
+            <div id="bank-tab" class="tab-content">
+                <div class="balance-card">
+                    <div class="balance-label">Твой баланс</div>
+                    <div class="balance-amount"><span id="balance-value">0</span> <span style="color:var(--gold)">🪙 </span></div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА: КЛИКЕР -->
+            <div id="clicker-tab" class="tab-content hidden">
+                <h3>Мини-игра: Кликер</h3>
+                <button class="click-btn" onclick="makeClick()">🪙  КЛИК!</button>
+                <div class="progress-box">
+                    <div style="font-size: 16px;">Клики: <span id="clicks-count" style="color:var(--gold); font-weight:bold;">0</span> / 5000</div>
+                    <div style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Каждые 5000 кликов приносят 10 монет</div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА: МАГАЗИН -->
+            <div id="shop-tab" class="tab-content hidden">
+                <h3>Магазин TG Подарков (до 15 ⭐️ )</h3>
+                <div class="shop-grid">
+                    <div class="shop-item">
+                        <div class="item-title">Сердечко (5 ⭐️ )</div>
+                        <div class="item-price">50 🪙 </div>
+                        <button class="buy-btn" onclick="buyItem('Сердечко (5 ⭐️ )', 50)">Купить</button>
+
+</div>
+                    <div class="shop-item">
+                        <div class="item-title">Звезда (10 ⭐️ )</div>
+                        <div class="item-price">100 🪙 </div>
+                        <button class="buy-btn" onclick="buyItem('Звезда (10 ⭐️ )', 100)">Купить</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-title">Лайк (13 ⭐️ )</div>
+                        <div class="item-price">130 🪙 </div>
+                        <button class="buy-btn" onclick="buyItem('Лайк (13 ⭐️ )', 130)">Купить</button>
+                    </div>
+                    <div class="shop-item">
+                        <div class="item-title">Тортик (15 ⭐️ )</div>
+                        <div class="item-price">150 🪙 </div>
+                        <button class="buy-btn" onclick="buyItem('Тортик (15 ⭐️ )', 150)">Купить</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ВКЛАДКА: ПРОМОКОДЫ -->
+            <div id="promo-tab" class="tab-content hidden">
+                <h3>Активация промокода</h3>
+                <input type="text" id="promo-input" placeholder="Введите промокод..." autocomplete="off">
+                <button onclick="activatePromo()" style="background: var(--purple);">Активировать</button>
+            </div>
+
+            <!-- АДМИН-ПАНЕЛЬ (Видна только челикxax67) -->
+            <div id="admin-area" class="admin-panel hidden">
+                <h3>👑  Админ-центр босса</h3>
+                
+                <h4 style="font-size:14px; margin-bottom:3px; color:var(--text-muted)">Выдача денег:</h4>
+                <input type="text" id="admin-target-user" placeholder="Никнейм игрока...">
+                <input type="number" id="admin-coin-amount" placeholder="Количество монет">
+                <button class="admin-btn" onclick="modifyBalance()" style="background: #ef4444; margin-bottom: 15px;">Выдать / Забрать</button>
+
+                <h4 style="font-size:14px; margin-bottom:3px; color:var(--text-muted)">Создать новый промокод:</h4>
+                <input type="text" id="new-promo-name" placeholder="Название промокода...">
+                <input type="number" id="new-promo-reward" placeholder="Сколько монет дает">
+                <button class="admin-btn" onclick="createNewPromo()" style="background: var(--purple); margin-bottom: 15px;">Создать промокод</button>
+
+                <h4 style="font-size:14px; margin-bottom:3px; color:var(--text-muted)">Синхронизация базы данных:</h4>
+                <div class="sync-block">
+                    <button class="admin-btn" onclick="exportData()" style="background:#475569; flex:1;">📋 Копировать код</button>
+                    <button class="admin-btn" onclick="importData()" style="background:#7c3aed; flex:1;">📥 Вставить код</button>
+                </div>
+            </div>
+
+            <button class="logout-btn" onclick="logout()">Выйти</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_NICKNAME = "chelikxax67";
+
+        // Глобальная база данных
+        let db = JSON.parse(localStorage.getItem('progbank_db')) || {};
+        // Промокоды в системе: по умолчанию "челик_хах" на 500 монет
+        let promoCodes = JSON.parse(localStorage.getItem('progbank_promos')) || {
+            "челик_хах": 500
+        };
+        let currentUser = localStorage.getItem('progbank_current_user') || null;
+
+        window.onload = function() {
+            if (currentUser && db[currentUser]) {
+                showBankScreen();
+            } else {
+                currentUser = null;
+                localStorage.removeItem('progbank_current_user');
+            }
+        };
+
+        function login() {
+            const usernameInput = document.getElementById('username-input').value.trim();
+            if (!usernameInput) return alert('Введите ник!');
+            const username = usernameInput.toLowerCase();
+
+            if (!db[username]) {
+                db[username] = {
+
+name: usernameInput, 
+                    balance: 0, 
+                    clicks: 0,
+                    usedPromos: [] // Тут храним уже активированные промокоды юзера
+                };
+                saveDB();
+            }
+            if (!db[username].usedPromos) db[username].usedPromos = [];
+
+            currentUser = username;
+            localStorage.setItem('progbank_current_user', currentUser);
+            showBankScreen();
+        }
+
+        function showBankScreen() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('bank-screen').classList.remove('hidden');
+
+            const userData = db[currentUser];
+            document.getElementById('user-display-name').innerText = userData.name;
+            document.getElementById('balance-value').innerText = userData.balance;
+            document.getElementById('clicks-count').innerText = userData.clicks || 0;
+
+            const roleContainer = document.getElementById('role-container');
+            const adminArea = document.getElementById('admin-area');
+
+            if (currentUser === ADMIN_NICKNAME) {
+                roleContainer.innerHTML = '<span class="role-badge role-admin">Админ</span>';
+                adminArea.classList.remove('hidden');
+            } else {
+                roleContainer.innerHTML = '<span class="role-badge role-user">Игрок</span>';
+                adminArea.classList.add('hidden');
+            }
+        }
+
+        // Переключение вкладок
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            btnElement.classList.add('active');
+        }
+
+        // Кликер
+        function makeClick() {
+            if (!db[currentUser].clicks) db[currentUser].clicks = 0;
+            db[currentUser].clicks += 1;
+
+            if (db[currentUser].clicks >= 5000) {
+                db[currentUser].clicks = 0;
+                db[currentUser].balance += 10;
+                alert('🎉  Сильно! 5000 кликов позади, держи 10 монет!');
+            }
+            saveDB();
+            document.getElementById('clicks-count').innerText = db[currentUser].clicks;
+            document.getElementById('balance-value').innerText = db[currentUser].balance;
+        }
+
+        // Магазин
+        function buyItem(itemName, price) {
+            if (db[currentUser].balance < price) return alert('❌ У тебя не хватает монет!');
+            db[currentUser].balance -= price;
+            saveDB();
+            document.getElementById('balance-value').innerText = db[currentUser].balance;
+            alert(`🎁  Куплено: "${itemName}"!\n\nПокажи скриншот этого окна админу (chelikxax67), чтобы получить подарок в ТГ!`);
+        }
+
+        // Активация промокодов игроками
+        function activatePromo() {
+            const promoInput = document.getElementById('promo-input').value.trim();
+            if (!promoInput) return alert('Введите промокод!');
+
+            // Ищем промокод (независимо от регистра букв)
+            let foundPromo = Object.keys(promoCodes).find(key => key.toLowerCase() === promoInput.toLowerCase());
+
+            if (!foundPromo) {
+                return alert('❌ Такого промокода не существует!');
+            }
+
+            // Проверяем, не активировал ли уже игрок его раньше
+            if (db[currentUser].usedPromos.includes(foundPromo.toLowerCase())) {
+                return alert('❌ Ты уже активировал этот промокод!');
+            }
+
+            // Начисляем награду
+            const reward = promoCodes[foundPromo];
+            db[currentUser].balance += reward;
+            db[currentUser].usedPromos.push(foundPromo.toLowerCase());
+            saveDB();
+
+document.getElementById('balance-value').innerText = db[currentUser].balance;
+            document.getElementById('promo-input').value = '';
+            alert(`🎉  Промокод успешно активирован! Получено +${reward} монет!`);
+        }
+
+        /* --- АДМИН-ФУНКЦИИ --- */
+
+        // Выдача монет админом
+        function modifyBalance() {
+            if (currentUser !== ADMIN_NICKNAME) return;
+            const targetInput = document.getElementById('admin-target-user').value.trim();
+            const amount = parseInt(document.getElementById('admin-coin-amount').value);
+
+            if (!targetInput || isNaN(amount)) return alert('Заполните поля правильно!');
+            const targetKey = targetInput.toLowerCase();
+
+            if (!db[targetKey]) {
+                db[targetKey] = { name: targetInput, balance: 0, clicks: 0, usedPromos: [] };
+            }
+
+            db[targetKey].balance += amount;
+            if (db[targetKey].balance < 0) db[targetKey].balance = 0;
+
+            saveDB();
+            showBankScreen();
+            document.getElementById('admin-target-user').value = '';
+            document.getElementById('admin-coin-amount').value = '';
+            alert(`✅ Баланс ${db[targetKey].name} изменен. Теперь у него ${db[targetKey].balance} 🪙 `);
+        }
+
+        // Создание нового промокода админом
+        function createNewPromo() {
+            if (currentUser !== ADMIN_NICKNAME) return;
+            const promoName = document.getElementById('new-promo-name').value.trim();
+            const reward = parseInt(document.getElementById('new-promo-reward').value);
+
+            if (!promoName || isNaN(reward) || reward <= 0) {
+                return alert('Введите правильное название кода и сумму награды!');
+            }
+
+            promoCodes[promoName] = reward;
+            localStorage.setItem('progbank_promos', JSON.stringify(promoCodes));
+
+            document.getElementById('new-promo-name').value = '';
+            document.getElementById('new-promo-reward').value = '';
+            alert(`✅ Промокод "${promoName}" на ${reward} монет успешно создан!`);
+        }
+
+        // Админ-экспорт данных
+        function exportData() {
+            // Упаковываем всю базу игроков и промокоды в одну строку
+            const exportObj = { players: db, promos: promoCodes };
+            const dataStr = btoa(unescape(encodeURIComponent(JSON.stringify(exportObj))));
+            
+            navigator.clipboard.writeText(dataStr).then(() => {
+                alert('📋 Код базы данных скопирован! Скинь его друзьям в ТГ, чтобы они обновили свои файлы, вставив код через свою админку (если ты зашел под админом на их устройстве).');
+            }).catch(() => {
+                alert('Скопируй этот код вручную:\n\n' + dataStr);
+            });
+        }
+
+        // Админ-импорт данных
+        function importData() {
+            const code = prompt('Вставьте зашифрованный код базы данных:');
+            if (!code) return;
+            try {
+                const decrypted = JSON.parse(decodeURIComponent(escape(atob(code))));
+                if (decrypted.players && decrypted.promos) {
+                    db = decrypted.players;
+                    promoCodes = decrypted.promos;
+                    saveDB();
+                    localStorage.setItem('progbank_promos', JSON.stringify(promoCodes));
+                    showBankScreen();
+                    alert('📥 Все данные успешно импортированы и обновлены!');
+                } else {
+                    alert('❌ Ошибка: Неверный формат данных.');
+                }
+            } catch(e) {
+                alert('❌ Не удалось распознать код!');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('progbank_current_user');
+            document.getElementById('username-input').value = '';
+            document.getElementById('bank-screen').classList.add('hidden');
+
+document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        function saveDB() {
+            localStorage.setItem('progbank_db', JSON.stringify(db));
+        }
+    </script>
+</body>
+</html>
